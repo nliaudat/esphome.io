@@ -13,8 +13,8 @@ pixels rather than the encoded JPEG.
 camera_decoder:
 ```
 
-The decoder owns its output buffer and reuses it across decodes when the size
-allows, so a consumer can decode repeatedly without allocating every frame. Set
+The decoder owns its output buffer and reuses it while the frame size stays the
+same, so a consumer can decode repeatedly without allocating every frame. Set
 `width` and `height` to reserve the buffer at boot.
 
 ## Configuration Variables
@@ -28,8 +28,11 @@ allows, so a consumer can decode repeatedly without allocating every frame. Set
 - **width**, **height** (*Optional*, int): The largest frame to expect, from `1`
   to `8192` pixels. Set both or neither. The output buffer is then allocated at
   boot, sized in whole 16x16 pixel blocks, and frames that fit it need no new
-  output buffer. A larger frame replaces it with a bigger one. If the allocation
-  at boot fails, a warning is logged and the first frame tries again.
+  output buffer. A larger frame replaces it with a bigger one, which is kept. If the
+  allocation at boot fails, a warning is logged and the first frame tries again.
+  Without **width** and **height** the buffer follows the frame size: it is
+  reallocated when that gets larger or smaller, so a smaller camera window gives
+  memory back.
 
 > [!WARNING]
 > **Grayscale costs three times the frame RAM while decoding.** `esp_new_jpeg`
